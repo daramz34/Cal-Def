@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     RESET_TOKEN_EXPIRE_MINUTES: int = 30
     GEMINI_API_KEY: str
     GEMINI_MODEL: str
-
+    ADMIN_EMAIL: str = ""
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parent.parent.parent / ".env",

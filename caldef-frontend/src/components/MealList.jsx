@@ -2,7 +2,7 @@ import { useState } from "react";
 import api from "../api/client.js";
 import { getErrorMessage } from "../lib/utils.js";
 
-export default function MealList({ meals, onChanged }) {
+export default function MealList({ meals = [], title = "Today's meals", onChanged }) {
   const [error, setError] = useState("");
 
   async function remove(id) {
@@ -17,7 +17,7 @@ export default function MealList({ meals, onChanged }) {
 
   return (
     <section className="card">
-      <h2>Today's meals</h2>
+      <h2>{title}</h2>
       {meals.length === 0 && (
         <p className="muted empty">Nothing logged yet. Add what you ate above.</p>
       )}

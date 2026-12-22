@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
-    Column, Date, DateTime, Float, ForeignKey, Integer, String
+    Column, Date, DateTime, Boolean, Float, ForeignKey, Integer, String, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -88,3 +88,35 @@ class Meal(Base):
     created_at = created()
 
     user = relationship("User", back_populates="meals")
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    id = pk()
+    user_id = fk("users.id", index=True)
+    token_hash = Column(String(64), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    revoked = Column(Boolean, nullable=False, default=False)
+    created_at = created()
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    id = pk()
+    user_id = fk("users.id", ondelete="SET NULL", nullable=True, index=True)
+    rating = Column(Integer, nullable=False)
+    message = Column(String(1000), nullable=True)
+    page = Column(String(100), nullable=True)
+    created_at = created()
+
+
+
+class WeightEntry(Base):
+    __tablename__ = "weight_entries"
+    __table_args__ = (UniqueConstraint("user_id", "date", name="uq_weight_user_date"),)
+
+    id = pk()
+    user_id = fk("users.id", index=True)
+    weight_kg = Column(Float, nullable=False)
+    date = Column(Date, nullable=False, default=today, index=True)
+    created_at = created()

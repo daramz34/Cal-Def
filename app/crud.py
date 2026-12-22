@@ -1,11 +1,10 @@
-from datetime import date
-
+from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import models, schemas
-from app.core.security import hash_password
-
+from app.core.config import settings
+from app.core.security import create_refresh_token, hash_password, hash_token
 
 # ---------- Users ----------
 
@@ -87,3 +86,112 @@ def total_calories(db: Session, user_id: int, day: date) -> int:
         .scalar()
     )
     return int(total)
+
+
+# ---------- Refresh tokens ----------
+
+def issue_refresh_token(db: Session, user_id: int) -> str:
+    token = create_refresh_token()
+    db.add(
+        models.RefreshToken(
+            user_id=user_id,
+            token_hash=hash_token(token),
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        )
+    )
+    db.commit()
+    return token
+
+
+def get_valid_refresh_token(db: Session, token: str) -> models.RefreshToken | None:
+    row = (
+        db.query(models.RefreshToken)
+        .filter(models.RefreshToken.token_hash == hash_token(token))
+        .first()
+    )
+    if row is None or row.revoked or row.expires_at <= datetime.now(timezone.utc):
+        return None
+    return row
+
+
+def revoke_refresh_token(db: Session, row: models.RefreshToken) -> None:
+    row.revoked = True
+    db.commit()
+
+
+# ---------- Feedback ----------
+
+def create_feedback(db: Session, user_id: int, data: schemas.FeedbackCreate) -> models.Feedback:
+    feedback = models.Feedback(
+        user_id=user_id,
+        rating=data.rating,
+        message=(data.message or "").strip() or None,
+        page=data.page,
+    )
+    db.add(feedback)
+    db.commit()
+    db.refresh(feedback)
+    return feedback
+
+
+def list_feedback(db: Session, limit: int = 100) -> list[models.Feedback]:
+    return (
+        db.query(models.Feedback)
+        .order_by(models.Feedback.created_at.desc())
+        .limit(limit)
+        .all()
+    )
+
+
+# ---------- Weight log ----------
+
+def upsert_weight(db: Session, user: models.User, data: schemas.WeightCreate) -> models.WeightEntry:
+    day = data.date or date.today()
+    entry = (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == user.id, models.WeightEntry.date == day)
+        .first()
+    )
+    if entry:
+        entry.weight_kg = data.weight_kg
+    else:
+        entry = models.WeightEntry(user_id=user.id, weight_kg=data.weight_kg, date=day)
+        db.add(entry)
+    db.flush()
+
+    # Keep the profile weight in step with the newest entry, so the calorie target stays accurate
+    latest = (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == user.id)
+        .order_by(models.WeightEntry.date.desc())
+        .first()
+    )
+    if user.profile and latest and latest.id == entry.id:
+        user.profile.weight_kg = data.weight_kg
+
+    db.commit()
+    db.refresh(entry)
+    return entry
+
+
+def list_weights(db: Session, user_id: int, since: date) -> list[models.WeightEntry]:
+    return (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.user_id == user_id, models.WeightEntry.date >= since)
+        .order_by(models.WeightEntry.date)
+        .all()
+    )
+
+
+def get_weight(db: Session, user_id: int, weight_id: int) -> models.WeightEntry | None:
+    return (
+        db.query(models.WeightEntry)
+        .filter(models.WeightEntry.id == weight_id, models.WeightEntry.user_id == user_id)
+        .first()
+    )
+
+
+def delete_weight(db: Session, entry: models.WeightEntry) -> None:
+    db.delete(entry)
+    db.commit()

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import api from "../api/client.js";
 import { getErrorMessage } from "../lib/utils.js";
+import { trackFeature } from "../lib/usage.js";
 
 const SUGGESTIONS = [
   "How many calories should I eat today?",
@@ -32,6 +33,7 @@ export default function CoachPanel() {
     try {
       const res = await api.post("/ai/chat", { message });
       setMessages((prev) => [...prev, { role: "coach", text: res.data.reply }]);
+      trackFeature("coach");
     } catch (err) {
       setMessages((prev) => [...prev, { role: "coach", error: true, text: getErrorMessage(err) }]);
     } finally {

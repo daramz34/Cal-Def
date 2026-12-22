@@ -22,8 +22,12 @@ class UserOut(BaseModel):
 
 class Token(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
 
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
 
 # ---------- Profile ----------
 
@@ -116,3 +120,38 @@ class ChatRequest(BaseModel):
 
 class ChatOut(BaseModel):
     reply: str
+
+
+
+# ---------- Feedback ----------
+
+class FeedbackCreate(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    message: Optional[str] = Field(default=None, max_length=1000)
+    page: Optional[str] = Field(default=None, max_length=100)
+
+
+class FeedbackOut(BaseModel):
+    id: int
+    user_id: Optional[int]
+    rating: int
+    message: Optional[str]
+    page: Optional[str]
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ---------- Weight log ----------
+
+class WeightCreate(BaseModel):
+    weight_kg: float = Field(gt=20, le=500)
+    date: Optional[date_type] = None  # None = today
+
+
+class WeightOut(BaseModel):
+    id: int
+    weight_kg: float
+    date: date_type
+
+    model_config = ConfigDict(from_attributes=True)

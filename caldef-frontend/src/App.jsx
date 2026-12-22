@@ -8,6 +8,8 @@ import Onboarding from "./pages/Onboarding.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Exercise from "./pages/Exercise.jsx";
 import Profile from "./pages/Profile.jsx";
+import Weight from "./pages/Weight.jsx";
+import AdminFeedback from "./pages/AdminFeedback.jsx";
 
 export default function App() {
   return (
@@ -32,7 +34,9 @@ export default function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/exercise" element={<Exercise />} />
+        <Route path="/weight" element={<Weight />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/admin/feedback" element={<AdminFeedback />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

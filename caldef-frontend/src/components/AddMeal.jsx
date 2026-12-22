@@ -1,8 +1,9 @@
 import { useState } from "react";
 import api from "../api/client.js";
 import { getErrorMessage } from "../lib/utils.js";
+import { trackFeature } from "../lib/usage.js";
 
-function ManualForm({ onAdded }) {
+function ManualForm({ day, onAdded }) {
   const [name, setName] = useState("");
   const [calories, setCalories] = useState("");
   const [error, setError] = useState("");
@@ -13,9 +14,14 @@ function ManualForm({ onAdded }) {
     setError("");
     setBusy(true);
     try {
-      await api.post("/meals", { name: name.trim(), calories: Math.round(Number(calories)) });
+      await api.post("/meals", {
+        name: name.trim(),
+        calories: Math.round(Number(calories)),
+        date: day,
+      });
       setName("");
       setCalories("");
+      trackFeature("meal_logged");
       onAdded();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -40,7 +46,7 @@ function ManualForm({ onAdded }) {
   );
 }
 
-function AiForm({ onAdded }) {
+function AiForm({ day, onAdded }) {
   const [description, setDescription] = useState("");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -53,6 +59,7 @@ function AiForm({ onAdded }) {
     try {
       const res = await api.post("/ai/estimate-meal", { description: description.trim() });
       setResult(res.data);
+      trackFeature("ai_estimate");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -87,11 +94,13 @@ function AiForm({ onAdded }) {
           api.post("/meals", {
             name: item.name.slice(0, 100),
             calories: Math.round(Number(item.calories)),
+            date: day,
           })
         )
       );
       setResult(null);
       setDescription("");
+      trackFeature("meal_logged");
       onAdded();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -142,7 +151,7 @@ function AiForm({ onAdded }) {
           <div className="est-total">
             <b>Total: {Math.round(total)} kcal</b>
             <button className="btn" onClick={save} disabled={busy}>
-              {busy ? "Saving..." : "Add to today"}
+              {busy ? "Saving..." : "Add to this day"}
             </button>
           </div>
           {result.note && <p className="muted">{result.note} Edit any number that looks off.</p>}
@@ -153,7 +162,7 @@ function AiForm({ onAdded }) {
   );
 }
 
-export default function AddMeal({ onAdded }) {
+export default function AddMeal({ day, onAdded }) {
   const [mode, setMode] = useState("ai");
 
   return (
@@ -169,7 +178,11 @@ export default function AddMeal({ onAdded }) {
           </button>
         </div>
       </div>
-      {mode === "ai" ? <AiForm onAdded={onAdded} /> : <ManualForm onAdded={onAdded} />}
+      {mode === "ai" ? (
+        <AiForm day={day} onAdded={onAdded} />
+      ) : (
+        <ManualForm day={day} onAdded={onAdded} />
+      )}
     </section>
   );
 }

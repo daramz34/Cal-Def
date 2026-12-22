@@ -4,7 +4,7 @@ import api from "../api/client.js";
 import ProfileForm from "../components/ProfileForm.jsx";
 import StatCard from "../components/StatCard.jsx";
 import { formatNumber, getErrorMessage } from "../lib/utils.js";
-
+import { trackFeature } from "../lib/usage.js";
 export default function Profile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -29,6 +29,7 @@ export default function Profile() {
 
   async function handleSaved() {
     setSaved(true);
+    trackFeature("profile");
     await load();
   }
 

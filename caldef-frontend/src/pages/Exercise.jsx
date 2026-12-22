@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/client.js";
 import { getErrorMessage, titleCase } from "../lib/utils.js";
-
+import { trackFeature } from "../lib/usage.js";
 const PRESETS = [100, 200, 300, 500];
 
 export default function Exercise() {
@@ -19,6 +19,7 @@ export default function Exercise() {
       try {
         const res = await api.get("/exercise/burn", { params: { calories: value } });
         setResult(res.data);
+        trackFeature("exercise");
       } catch (err) {
         if (err.response?.status === 404) navigate("/onboarding", { replace: true });
         else setError(getErrorMessage(err));

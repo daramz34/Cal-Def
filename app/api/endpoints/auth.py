@@ -28,4 +28,30 @@ def login(
             "Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return schemas.Token(access_token=create_access_token(user.id))
+    return schemas.Token(
+        access_token=create_access_token(user.id),
+        refresh_token=crud.issue_refresh_token(db, user.id),
+    )
+
+
+@router.post("/refresh", response_model=schemas.Token)
+def refresh(data: schemas.RefreshRequest, db: Session = Depends(get_db)):
+    row = crud.get_valid_refresh_token(db, data.refresh_token)
+    if row is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            "Invalid or expired refresh token",
+        )
+    user_id = row.user_id
+    crud.revoke_refresh_token(db, row)  # each refresh token works only once
+    return schemas.Token(
+        access_token=create_access_token(user_id),
+        refresh_token=crud.issue_refresh_token(db, user_id),
+    )
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(data: schemas.RefreshRequest, db: Session = Depends(get_db)):
+    row = crud.get_valid_refresh_token(db, data.refresh_token)
+    if row:
+        crud.revoke_refresh_token(db, row)

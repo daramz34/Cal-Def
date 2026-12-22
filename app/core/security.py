@@ -5,7 +5,8 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-
+import hashlib
+import secrets
 from app import models
 from app.core.config import settings
 from app.database import get_db
@@ -52,3 +53,10 @@ def get_current_user(
         raise credentials_exception
 
     return user
+def create_refresh_token() -> str:
+    # A random string, not a JWT. Only its hash is stored in the database.
+    return secrets.token_urlsafe(48)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

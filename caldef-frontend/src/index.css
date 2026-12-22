@@ -160,3 +160,38 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .land-section { padding: 44px 0; }
   .land-nav .btn-ghost { display: none; }
 }
+/* feedback widget */
+.page { padding-bottom: 96px; }
+.fb { position: fixed; left: 252px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: calc(100vw - 32px); }
+.fb-toggle { min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(20, 33, 61, 0.25); }
+.fb-nudge, .fb-panel { width: 320px; max-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(20, 33, 61, 0.18); }
+.fb-nudge p, .fb-panel p { margin: 0; }
+.fb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fb-rating { border: 0; padding: 0; margin: 0; min-width: 0; }
+.fb-rating legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+.fb-scale { display: flex; gap: 8px; }
+.fb-star { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #d5d9e3; background: #fff; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.fb-star[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+@media (max-width: 800px) {
+  .fb { left: 16px; }
+}
+
+/* date navigation */
+.day-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.day-nav .btn { min-height: 44px; padding: 0 16px; }
+
+
+/* weight chart */
+.chart-wrap { overflow-x: auto; }
+.chart { width: 100%; min-width: 520px; height: auto; display: block; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-label { fill: var(--muted); font-size: 14px; font-family: inherit; }
+.chart-line { fill: none; stroke: var(--orange); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: #fff; stroke: var(--orange); stroke-width: 2; }
+
+
+
+/* admin feedback list */
+.fb-item { padding: 14px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.fb-item-head { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.fb-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

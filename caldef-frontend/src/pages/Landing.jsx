@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const STEPS = [
@@ -35,6 +36,11 @@ const FEATURES = [
 ];
 
 export default function Landing() {
+  useEffect(() => {
+    // Wakes the free backend while the visitor reads the page
+    const base = import.meta.env.VITE_API_URL;
+    if (base) fetch(base.replace(/\/api\/v1\/?$/, "/"), { mode: "no-cors" }).catch(() => {});
+  }, []);
   return (
     <div className="land">
       <div className="land-wrap">
