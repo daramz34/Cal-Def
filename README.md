@@ -4,9 +4,9 @@
 
 Enter your body details once and get a personal daily calorie target. Log meals by typing what you ate in plain words, see how much of your day is left, work out how long a walk or run takes to burn off extra calories, and ask an AI coach questions about your deficit.
 
-Frontend repo: https://github.com/YOUR-USERNAME/caldef-frontend
+Frontend repo: soon
 
-![Dashboard](docs/dashboard.png)
+
 
 ## The problem
 
