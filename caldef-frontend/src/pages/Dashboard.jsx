@@ -97,7 +97,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-        <div className="stats">
+          <div className="stats stats-hero">
           <StatCard label="Target" value={formatNumber(summary.daily_target)} />
           <StatCard label="Eaten" value={formatNumber(summary.calories_eaten)} />
           <StatCard

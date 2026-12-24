@@ -10,6 +10,7 @@ import Exercise from "./pages/Exercise.jsx";
 import Profile from "./pages/Profile.jsx";
 import Weight from "./pages/Weight.jsx";
 import AdminFeedback from "./pages/AdminFeedback.jsx";
+import Coach from "./pages/Coach.jsx";
 
 export default function App() {
   return (

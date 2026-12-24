@@ -4,7 +4,7 @@ import api from "../api/client.js";
 import ProfileForm from "../components/ProfileForm.jsx";
 import StatCard from "../components/StatCard.jsx";
 import { formatNumber, getErrorMessage } from "../lib/utils.js";
-import { trackFeature } from "../lib/usage.js";
+import { openFeedback, trackFeature } from "../lib/usage.js";
 export default function Profile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -59,6 +59,14 @@ export default function Profile() {
         <h2>Your details</h2>
         <ProfileForm initial={profile} submitLabel="Save changes" onSaved={handleSaved} />
         {saved && <p className="muted" role="status">Saved. Your target is updated.</p>}
+      </section>
+
+      <section className="card stack">
+        <h2>Feedback</h2>
+        <p className="muted">Tell us what's working, what's confusing and what's missing.</p>
+        <div>
+          <button className="btn btn-ghost" onClick={openFeedback}>Send feedback</button>
+        </div>
       </section>
     </div>
   );

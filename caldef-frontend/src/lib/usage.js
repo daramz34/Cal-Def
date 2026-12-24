@@ -42,3 +42,8 @@ export function snoozeFeedback() {
 export function markFeedbackSent() {
   write({ ...read(), submitted: true });
 }
+
+// Lets any page open the feedback form (for example the Profile page)
+export function openFeedback() {
+  window.dispatchEvent(new Event("caldef-open-feedback"));
+}

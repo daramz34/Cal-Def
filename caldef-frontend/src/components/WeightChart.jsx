@@ -1,6 +1,20 @@
-const W = 640;
-const H = 260;
-const PAD = { top: 20, right: 24, bottom: 36, left: 52 };
+import { useEffect, useState } from "react";
+
+function chartSize() {
+  return window.innerWidth < 600
+    ? { W: 360, H: 230, left: 44 }
+    : { W: 640, H: 260, left: 52 };
+}
+
+function useChartSize() {
+  const [size, setSize] = useState(chartSize);
+  useEffect(() => {
+    const onResize = () => setSize(chartSize());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  return size;
+}
 
 function parse(iso) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -12,12 +26,15 @@ function shortDate(iso) {
 }
 
 export default function WeightChart({ entries }) {
+  const { W, H, left } = useChartSize();
+
   if (entries.length < 2) {
     return (
       <p className="muted">Log your weight on at least two different days to see your progress chart.</p>
     );
   }
 
+  const PAD = { top: 20, right: 20, bottom: 36, left };
   const weights = entries.map((e) => e.weight_kg);
   const times = entries.map((e) => parse(e.date).getTime());
   const minW = Math.min(...weights);
