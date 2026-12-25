@@ -195,3 +195,71 @@ def get_weight(db: Session, user_id: int, weight_id: int) -> models.WeightEntry 
 def delete_weight(db: Session, entry: models.WeightEntry) -> None:
     db.delete(entry)
     db.commit()
+
+# ---------- Workouts ----------
+
+def create_exercise_log(
+    db: Session, user_id: int, activity: str, minutes: int, calories: int, day: date
+) -> models.ExerciseLog:
+    entry = models.ExerciseLog(
+        user_id=user_id, activity=activity, minutes=minutes, calories=calories, date=day
+    )
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return entry
+
+
+def list_exercise_logs(db: Session, user_id: int, day: date) -> list[models.ExerciseLog]:
+    return (
+        db.query(models.ExerciseLog)
+        .filter(models.ExerciseLog.user_id == user_id, models.ExerciseLog.date == day)
+        .order_by(models.ExerciseLog.created_at)
+        .all()
+    )
+
+
+def get_exercise_log(db: Session, user_id: int, log_id: int) -> models.ExerciseLog | None:
+    return (
+        db.query(models.ExerciseLog)
+        .filter(models.ExerciseLog.id == log_id, models.ExerciseLog.user_id == user_id)
+        .first()
+    )
+
+
+def delete_exercise_log(db: Session, entry: models.ExerciseLog) -> None:
+    db.delete(entry)
+    db.commit()
+
+
+def total_burned(db: Session, user_id: int, day: date) -> int:
+    total = (
+        db.query(func.coalesce(func.sum(models.ExerciseLog.calories), 0))
+        .filter(models.ExerciseLog.user_id == user_id, models.ExerciseLog.date == day)
+        .scalar()
+    )
+    return int(total)
+
+
+# ---------- Coach chat history ----------
+
+def recent_chat(db: Session, user_id: int, limit: int = 6) -> list[models.ChatMessage]:
+    rows = (
+        db.query(models.ChatMessage)
+        .filter(models.ChatMessage.user_id == user_id)
+        .order_by(models.ChatMessage.id.desc())
+        .limit(limit)
+        .all()
+    )
+    return list(reversed(rows))  # oldest first
+
+
+def save_chat_pair(db: Session, user_id: int, question: str, reply: str) -> None:
+    db.add(models.ChatMessage(user_id=user_id, role="user", text=question))
+    db.add(models.ChatMessage(user_id=user_id, role="coach", text=reply))
+    db.commit()
+
+
+def clear_chat(db: Session, user_id: int) -> None:
+    db.query(models.ChatMessage).filter(models.ChatMessage.user_id == user_id).delete()
+    db.commit()

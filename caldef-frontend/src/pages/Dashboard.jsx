@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/client.js";
 import AddMeal from "../components/AddMeal.jsx";
 import CoachPanel from "../components/CoachPanel.jsx";
 import MealList from "../components/MealList.jsx";
 import StatCard from "../components/StatCard.jsx";
+import WorkoutList from "../components/WorkoutList.jsx";
 import {
   dayLabel,
   formatDay,
@@ -69,10 +70,15 @@ export default function Dashboard() {
 
   const isToday = day === today;
   const label = dayLabel(day);
-  const mealsTitle =
-    label === "Today" ? "Today's meals" : label === "Yesterday" ? "Yesterday's meals" : `Meals on ${label}`;
+  const scoped = (noun) =>
+    label === "Today" || label === "Yesterday"
+      ? `${label}'s ${noun}`
+      : `${noun.charAt(0).toUpperCase()}${noun.slice(1)} on ${label}`;
+
+  const burned = summary.calories_burned ?? 0;
   const over = summary.remaining < 0;
-  const percent = Math.min(100, Math.round((summary.calories_eaten / summary.daily_target) * 100));
+  const budget = summary.daily_target + burned;
+  const percent = Math.min(100, Math.round((summary.calories_eaten / budget) * 100));
 
   return (
     <div className="dash">
@@ -97,9 +103,10 @@ export default function Dashboard() {
           </div>
         </header>
 
-          <div className="stats stats-hero">
+        <div className="stats stats-hero">
           <StatCard label="Target" value={formatNumber(summary.daily_target)} />
           <StatCard label="Eaten" value={formatNumber(summary.calories_eaten)} />
+          <StatCard label="Burned" value={formatNumber(burned)} />
           <StatCard
             label={over ? "Over by" : "Remaining"}
             value={formatNumber(Math.abs(summary.remaining))}
@@ -110,17 +117,28 @@ export default function Dashboard() {
         <div
           className={`progress ${over ? "over" : ""}`}
           role="progressbar"
-          aria-label="Share of your daily target eaten"
+          aria-label="Share of your calorie budget eaten"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
         >
           <div style={{ width: `${percent}%` }} />
         </div>
+        {burned > 0 && (
+          <p className="muted">
+            Your remaining calories include {formatNumber(burned)} kcal burned in workouts.
+          </p>
+        )}
 
         {error && <p className="error" role="alert">{error}</p>}
         <AddMeal day={day} onAdded={load} />
-        <MealList meals={summary.meals} title={mealsTitle} onChanged={load} />
+        <MealList meals={summary.meals} title={scoped("meals")} onChanged={load} />
+        <WorkoutList
+          workouts={summary.workouts ?? []}
+          title={scoped("workouts")}
+          action={<Link to="/exercise" className="btn btn-ghost">Log a workout</Link>}
+          onChanged={load}
+        />
       </div>
       <CoachPanel />
     </div>

@@ -67,7 +67,33 @@ def calories_to_minutes(calories, weight):
     return results
 
 
+# Calories burned by activity. Each entry is (label, MET).
+# MET values are rounded averages from the Compendium of Physical Activities,
+# so treat the results as estimates.
+ACTIVITIES = {
+    "walking": ("Walking", 3.5),
+    "brisk_walking": ("Brisk walking", 4.5),
+    "jogging": ("Jogging", 7.0),
+    "running": ("Running", 9.8),
+    "cycling": ("Cycling", 7.5),
+    "swimming": ("Swimming", 6.0),
+    "skipping_rope": ("Skipping rope", 11.0),
+    "bodyweight_hard": ("Push-ups, sit-ups, squats (hard effort)", 8.0),
+    "bodyweight_light": ("Bodyweight exercises (light effort)", 3.8),
+    "weights": ("Weight lifting", 5.0),
+    "circuit": ("HIIT or circuit training", 8.0),
+    "football": ("Football", 7.0),
+    "dancing": ("Dancing", 5.0),
+}
 
+
+def calories_burned(activity, minutes, weight_kg):
+    if activity not in ACTIVITIES:
+        raise ValueError("Unknown activity")
+    if minutes <= 0 or weight_kg <= 0:
+        raise ValueError("Minutes and weight must be greater than zero")
+    met = ACTIVITIES[activity][1]
+    return round(met * weight_kg * minutes / 60)
 
 if __name__ == "__main__":
     weight = float(input("Enter your weight in kg: "))

@@ -40,13 +40,16 @@ def daily_summary(
     day = day or date_type.today()
     target = services.build_plan(profile).daily_target
     eaten = crud.total_calories(db, user.id, day)
+    burned = crud.total_burned(db, user.id, day)
 
     return schemas.DailySummary(
         date=day,
         calories_eaten=eaten,
+        calories_burned=burned,
         daily_target=target,
-        remaining=target - eaten,
+        remaining=target - eaten + burned,
         meals=crud.get_meals_by_date(db, user.id, day),
+        workouts=[services.workout_out(w) for w in crud.list_exercise_logs(db, user.id, day)],
     )
 
 

@@ -231,3 +231,17 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .fb-overlay { align-items: flex-start; }
   .fb-banner { padding: 12px 16px; }
 }
+
+/* coach header and workout cards */
+.coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.coach-head .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.card-head .btn { min-height: 40px; padding: 0 16px; }
+
+@media (max-width: 800px) {
+  .stats-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .stats-hero > .stat:last-child { grid-column: 1 / -1; order: -1; }
+  .stats-hero .stat { padding: 14px 12px; }
+  .stats-hero .stat-label { font-size: 13px; }
+  .stats-hero .stat-value { font-size: 22px; }
+  .stats-hero > .stat:last-child .stat-value { font-size: 44px; }
+}

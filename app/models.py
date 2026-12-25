@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 
 from sqlalchemy import (
-    Column, Date, DateTime, Boolean, Float, ForeignKey, Integer, String, UniqueConstraint
+    Boolean, Column, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -119,4 +119,25 @@ class WeightEntry(Base):
     user_id = fk("users.id", index=True)
     weight_kg = Column(Float, nullable=False)
     date = Column(Date, nullable=False, default=today, index=True)
+    created_at = created()
+
+class ExerciseLog(Base):
+    __tablename__ = "exercise_logs"
+
+    id = pk()
+    user_id = fk("users.id", index=True)
+    activity = Column(String(50), nullable=False)
+    minutes = Column(Integer, nullable=False)
+    calories = Column(Integer, nullable=False)
+    date = Column(Date, nullable=False, default=today, index=True)
+    created_at = created()
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = pk()
+    user_id = fk("users.id", index=True)
+    role = Column(String(10), nullable=False)  # "user" or "coach"
+    text = Column(Text, nullable=False)
     created_at = created()

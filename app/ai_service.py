@@ -100,3 +100,42 @@ def chat(message: str, daily_target: int, eaten_today: int) -> str:
     except Exception as exc:
         logger.exception("Gemini chat failed")
         raise AIServiceError("The assistant is unavailable right now. Try again.") from exc
+    
+def chat(
+    message: str,
+    daily_target: int,
+    eaten_today: int,
+    burned_today: int,
+    history,
+) -> str:
+    remaining = daily_target - eaten_today + burned_today
+    context = (
+        f"User's numbers today: daily target {daily_target} kcal, "
+        f"eaten so far {eaten_today} kcal, "
+        f"burned in logged workouts {burned_today} kcal, "
+        f"remaining {remaining} kcal.\n\n"
+        f"User question: {message}"
+    )
+    # Earlier messages give the coach context for follow-up questions
+    contents = [
+        types.Content(
+            role="user" if m.role == "user" else "model",
+            parts=[types.Part(text=m.text)],
+        )
+        for m in history
+    ]
+    contents.append(types.Content(role="user", parts=[types.Part(text=context)]))
+
+    try:
+        response = client.models.generate_content(
+            model=settings.GEMINI_MODEL,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=CHAT_PROMPT,
+                temperature=0.5,
+            ),
+        )
+        return response.text.strip()
+    except Exception as exc:
+        logger.exception("Gemini chat failed")
+        raise AIServiceError("The assistant is unavailable right now. Try again.") from exc

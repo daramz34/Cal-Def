@@ -113,11 +113,17 @@ class EstimateOut(BaseModel):
     total_calories: int
     note: str = ""
 
-
 class ChatRequest(BaseModel):
     message: str = Field(min_length=2, max_length=500)
+    day: Optional[date_type] = None  # the user's local date; None = server's today
 
+class ChatMessageOut(BaseModel):
+    id: int
+    role: str
+    text: str
 
+    model_config = ConfigDict(from_attributes=True)
+    
 class ChatOut(BaseModel):
     reply: str
 
@@ -155,3 +161,34 @@ class WeightOut(BaseModel):
     date: date_type
 
     model_config = ConfigDict(from_attributes=True)
+
+# ---------- Workouts ----------
+
+class ActivityOut(BaseModel):
+    key: str
+    label: str
+
+
+class ExerciseLogCreate(BaseModel):
+    activity: str = Field(min_length=1, max_length=50)
+    minutes: int = Field(gt=0, le=600)
+    date: Optional[date_type] = None  # None = today
+
+
+class ExerciseLogOut(BaseModel):
+    id: int
+    activity: str
+    label: str
+    minutes: int
+    calories: int
+    date: date_type
+
+
+class DailySummary(BaseModel):
+    date: date_type
+    calories_eaten: int
+    calories_burned: int = 0
+    daily_target: int
+    remaining: int
+    meals: list[MealOut]
+    workouts: list[ExerciseLogOut] = []

@@ -14,3 +14,14 @@ def build_plan(profile: models.Profile) -> schemas.TargetOut:
         deficit=profile.deficit,
         daily_target=round(target),
     )
+
+def workout_out(log: models.ExerciseLog) -> schemas.ExerciseLogOut:
+    label = calculator.ACTIVITIES.get(log.activity, (log.activity, 0))[0]
+    return schemas.ExerciseLogOut(
+        id=log.id,
+        activity=log.activity,
+        label=label,
+        minutes=log.minutes,
+        calories=log.calories,
+        date=log.date,
+    )
