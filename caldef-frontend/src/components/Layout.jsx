@@ -56,7 +56,7 @@ export default function Layout() {
         <span className="brand brand-light">Cal Def</span>
         <nav className="nav" aria-label="Main">
           <NavItem to="/dashboard" icon="home" label="Dashboard" />
-          <NavItem to="/coach" icon="coach" label="Coach" className="nav-coach" />
+                    <NavItem to="/coach" icon="coach" label="Coach" />
           <NavItem to="/exercise" icon="activity" label="Exercise" />
           <NavItem to="/weight" icon="weight" label="Weight" />
           <NavItem to="/profile" icon="user" label="Profile" />
