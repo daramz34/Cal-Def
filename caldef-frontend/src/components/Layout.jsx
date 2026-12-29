@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import FeedbackWidget from "./FeedbackWidget.jsx";
 import { logout } from "../lib/auth.js";
+import GuideModal from "./GuideModal.jsx";
 
 const ICONS = {
   home: <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />,
@@ -64,6 +65,7 @@ export default function Layout() {
       </aside>
       <main className="main">
         <FeedbackWidget />
+        <GuideModal />
         <Outlet />
       </main>
     </div>

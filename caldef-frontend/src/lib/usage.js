@@ -47,3 +47,8 @@ export function markFeedbackSent() {
 export function openFeedback() {
   window.dispatchEvent(new Event("caldef-open-feedback"));
 }
+
+// Lets any page open the "How it works" guide (for example the Profile page)
+export function openGuide() {
+  window.dispatchEvent(new Event("caldef-open-guide"));
+}

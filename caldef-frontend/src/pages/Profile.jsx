@@ -4,7 +4,8 @@ import api from "../api/client.js";
 import ProfileForm from "../components/ProfileForm.jsx";
 import StatCard from "../components/StatCard.jsx";
 import { formatNumber, getErrorMessage } from "../lib/utils.js";
-import { openFeedback, trackFeature } from "../lib/usage.js";
+import { openFeedback, openGuide, trackFeature } from "../lib/usage.js";
+
 export default function Profile() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -59,6 +60,14 @@ export default function Profile() {
         <h2>Your details</h2>
         <ProfileForm initial={profile} submitLabel="Save changes" onSaved={handleSaved} />
         {saved && <p className="muted" role="status">Saved. Your target is updated.</p>}
+      </section>
+
+      <section className="card stack">
+        <h2>How Cal Def works</h2>
+        <p className="muted">A one-minute guide to your target, logging meals and workouts, the coach and the weight chart.</p>
+        <div>
+          <button className="btn btn-ghost" onClick={openGuide}>Show the guide</button>
+        </div>
       </section>
 
       <section className="card stack">

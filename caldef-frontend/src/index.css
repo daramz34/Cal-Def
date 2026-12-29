@@ -245,3 +245,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
   .stats-hero .stat-value { font-size: 22px; }
   .stats-hero > .stat:last-child .stat-value { font-size: 44px; }
 }
+
+/* how it works guide */
+.guide-panel { gap: 14px; }
+.guide-panel h2 { font-size: 22px; outline: none; }
+.guide-dots { display: flex; gap: 6px; }
+.guide-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #d5d9e3; }
+.guide-dots .dot.on { background: var(--orange); }
+.guide-actions { align-items: center; }
+.guide-skip { margin-left: auto; }
